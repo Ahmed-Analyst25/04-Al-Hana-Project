@@ -3,9 +3,6 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 .env.*
-Project Analysis/data/raw/
 Project Analysis/01_Data_Understanding.ipynb
-Project Analysis/notebooks/01_Data_Understanding.ipynb
 ~$*
 README.detailed.md
-Project Analysis/

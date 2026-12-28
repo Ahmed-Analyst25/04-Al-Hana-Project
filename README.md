@@ -1,56 +1,48 @@
 # 04 Al Hana Project
 
-**Retail sales and promotion profitability · Power BI, Python and Excel**
+**Al Hana Market · Retail sales and profitability · Q1 2026**
 
-Al Hana Market is a supermarket sales case study covering January–March 2026. It explores a practical pricing question. Which promotions generate sales while preserving profit?
+[Power BI dashboard](Project%20Analysis/power%20bi/Al%20Hana%20Final%20Report.pbix) · [Arabic management report](Project%20Analysis/reports/al_hana_market_report.pdf) · [Cleaned data](Project%20Analysis/data/processed)
 
-[View the Python analysis](analysis.py) · [Input requirements](#input-files) · [Run locally](#run-locally)
+Which categories drive sales, and which promotions leave the store with a profit? This case study uses training data covering 71,116 sales lines across 80 products at Al Hana Market in Egypt from January through March 2026.
 
-## Business questions
+| Sales | Recorded profit | Profit margin | Transactions | Average basket |
+| ---: | ---: | ---: | ---: | ---: |
+| EGP 7,140,538.95 | EGP 1,200,231.89 | 16.81% | 13,363 | EGP 534.35 |
 
-- Which product categories lead in sales, and how do their profit margins compare?
-- How much does a customer spend per transaction on average?
-- How many discounted sales lines record a loss, and what is the combined profit across the entire offer?
+## Where sales and profit diverge
 
-## Analytical approach
+![Sales and profit margins for the six highest-selling categories](Project%20Analysis/categories.png)
 
-The analysis checks that each product has a unique catalog entry and that every sales line maps to a known product. It then calculates store performance, examines beverage and staple grocery offers, and plots sales alongside profit margin for the six highest-selling categories.
+Staples generated the most revenue, yet dairy earned nearly three times as much profit (EGP 193,177 versus EGP 64,867). Two promotions deserve a closer look.
 
-| Metric | Calculation |
-| --- | --- |
-| Sales | Sum of line totals in EGP |
-| Recorded profit | Sum of line profits in EGP |
-| Profit margin | Total recorded profit divided by sales |
-| Transactions | Distinct transaction IDs |
-| Average basket | Sales divided by transactions |
-| Loss-making lines | Count of lines with negative recorded profit |
+| Promotion | Sales lines | Lines with a loss | Total recorded profit |
+| --- | ---: | ---: | ---: |
+| Beverages at 25% off | 2,189 | 2,189 | −EGP 5,168.55 |
+| Staples at 10% off | 7,104 | 1,128 | EGP 0.43 |
 
-A single basket can contain several products. Counting distinct transactions keeps the basket average accurate. For each offer, the script separates the number of loss-making lines from the total number of discounted lines.
+The Arabic report lists 1,128 lines for the staples offer. In the cleaned CSV, that count matches the lines with **negative** profit. The EGP 0.43 total covers all 7,104 qualifying lines.
 
-## Input files
+**Recommended test** — Verify product costs and discount calculations, then trial a smaller beverage discount on comparable products. Track total basket profit alongside units sold to see whether additional purchases offset the loss on discounted items.
 
-Place two UTF-8 CSV files in `Project Analysis/data/processed/`.
+## Explore the dashboard
 
-| File | Required fields |
-| --- | --- |
-| `sales_clean.csv` | `transaction_id`, `date`, `product_id`, `category_ar`, `discount_pct`, `line_total_egp`, `line_profit_egp` |
-| `products_clean.csv` | One unique `product_id` per product |
+Open the PBIX in Power BI Desktop. Start with **Executive Overview** for store performance and use **Products Performance** to compare products and categories. The PDF summarizes the findings and recommendations in Arabic. Before refreshing, check the source paths in Power Query and point them to the corresponding local files.
 
-Use day/month/year dates, decimal discount fractions and Arabic category names matching the mapping in the script.
+## Reproduce the numbers
 
-## Run locally
-
-With Python 3 installed, run these commands from the repository root.
+From the repository root, run the following commands with Python 3 installed.
 
 ~~~bash
 python -m pip install pandas matplotlib
 python analysis.py
 ~~~
 
-The script prints the key metrics and promotion breakdowns, then saves the comparison chart to `Project Analysis/categories.png`.
+[analysis.py](analysis.py) checks product keys, prints the headline metrics and promotion counts, and regenerates the chart.
 
-## Dashboard and report
+- [Sales](Project%20Analysis/data/processed/sales_clean.csv) contains one row per sales line. Count distinct `transaction_id` values for transactions.
+- [Products](Project%20Analysis/data/processed/products_clean.csv) contains one row per `product_id`, with Arabic product names, brands, placement, pricing and base cost.
+- [Excel workbook](Project%20Analysis/data/processed/alhana_cleaned_data.xlsx) contains the cleaned sales and product sheets.
+- [Original training workbook](Project%20Analysis/data/raw/El%20Hana%20Data%20Set.xlsx) includes the source sales and product tables plus a data dictionary.
 
-The Power BI dashboard has two views. **Executive Overview** tracks store performance, while **Products Performance** compares products and categories. An Arabic management report covers discount profitability and recommended pricing tests.
-
-The public repository contains the analysis code and documentation. Transaction data, workbooks, dashboard, report and generated chart are kept offline.
+Margin equals total recorded line profit divided by total sales. Average basket equals total sales divided by distinct transactions. Profit uses the supplied `line_profit_egp` field.
